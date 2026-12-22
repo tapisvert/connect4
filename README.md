@@ -17,7 +17,8 @@ npm install
 npm start
 ```
 
-It prints a QR code and an address like `http://192.168.1.20:8080/`. Each
+It prints a QR code and an address like `http://192.168.1.20:8080/`, and stops
+with Ctrl-C. Each
 player scans the code, or types the address into the phone's browser, enters a
 name and plays. Everybody has to be on the same network as the computer. If a
 phone cannot open the page, allow Node through the computer's firewall, and
@@ -34,7 +35,7 @@ check that the phone is not on a guest wifi.
 ## In a terminal
 
 ```
-node dist/src/cli.js play 192.168.1.20:7474
+node dist/src/cli.js play 192.168.1.20:7474 --name Ann
 ```
 
 Moves are column numbers, 1 to 7. `play` prints a seat token; pass it back

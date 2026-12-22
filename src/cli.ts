@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
-import { hostMain, TapisClient, type View } from '@tapisvert/tapis';
+import { hostMain, LEAVE_ACTION, TapisClient, type View } from '@tapisvert/tapis';
 import { COLUMNS, connect4 } from './game.ts';
 import { disc, render, type Scene } from './render.ts';
 
@@ -50,7 +50,7 @@ async function play(address: string, name: string, token: string, auto: boolean)
     };
     const move = async (col: number) => {
       const v = view as View;
-      const r = await client.act('drop', col, v.version);
+      const r = await client.act('drop', col, v.version).catch((e: Error) => ({ accepted: false, error: e.message }));
       if (!r.accepted) {
         console.log(`refused: ${r.error}`);
         asked = -1;
@@ -94,7 +94,9 @@ async function play(address: string, name: string, token: string, auto: boolean)
           const o = v.outcome;
           console.log(o?.draw ? 'draw' : o?.winners[0] === me.seat ? 'you win' : 'you lose');
           console.log(`result ${o?.draw ? 'draw' : disc(o?.winners[0] ?? -1)} after version ${v.version}`);
-          finish(0);
+          // Free the seat, or the others would play their next game against nobody.
+          const done = () => finish(0);
+          client.act(LEAVE_ACTION).then(done, done);
           return;
         }
         if (!auto && s.turn !== me.seat) console.log(`waiting for ${disc(s.turn)}`);

@@ -20,7 +20,9 @@ export const style = `
 .screen-table .c4-col { grid-template-rows: repeat(6, var(--s)); }
 .screen-table .c4-aim { display: none; }
 .c4-can .c4-col.can .c4-aim { opacity: .35; }
-.c4-can .c4-col.can:hover .c4-aim, .c4-can .c4-col.can:active .c4-aim { opacity: 1; }
+.c4-can .c4-col.can:active .c4-aim { opacity: 1; }
+/* A finger leaves :hover behind on what it touched last. */
+@media (hover: hover) { .c4-can .c4-col.can:hover .c4-aim { opacity: 1; } }
 .c4-cell { background: var(--blue); display: grid; place-items: center; overflow: hidden; }
 .c4-col:first-child .c4-cell:nth-child(2) { border-top-left-radius: 18%; }
 .c4-col:last-child .c4-cell:nth-child(2) { border-top-right-radius: 18%; }
@@ -39,6 +41,7 @@ export const style = `
 @keyframes c4-win { to { transform: scale(.88); } }
 .c4-dim .c4-cell:not(.c4-win) .c4-disc { opacity: .45; }
 .c4-say { flex: none; text-align: center; padding: 6px 12px 10px; font-weight: 600; min-height: 2.4em; }
+.c4-you { margin-left: 1.2em; font-weight: 400; } .c4-you i { margin: 0 0 0 .3em !important; }
 .c4-say i { display: inline-block; width: 1em; height: 1em; border-radius: 50%; vertical-align: -.15em; margin-right: .4em; --s: 1em; }
 `;
 
@@ -106,8 +109,10 @@ export const mount: GameModule['mount'] = (root, table) => {
       });
       if (v.phase !== 'playing') say.replaceChildren();
       else {
-        const who = mine ? 'Your turn: tap a column' : `${v.seats[s.turn]?.name ?? '?'} is thinking`;
+        const other = v.seats[s.turn];
+        const who = mine ? 'Your turn: tap a column' : `${other?.name ?? '?'} is ${other?.connected ? 'thinking' : 'away'}`;
         say.replaceChildren(el('i', { class: `c4-${s.turn}` }), who);
+        if (!mine && v.seat !== null) say.append(el('span', { class: 'c4-you' }, 'You are ', el('i', { class: `c4-${v.seat}` })));
       }
     },
   };
