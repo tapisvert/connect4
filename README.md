@@ -29,6 +29,8 @@ check that the phone is not on a guest wifi.
 - A phone that locks or loses the wifi gets its seat back when the page is
   opened again. "Move my seat to another device" in the menu is for one whose
   battery is about to go.
+- If the computer is stopped in the middle of a game, `npm start` goes on with
+  it. `npm start -- --new` does not.
 - To try both sides on one computer, open `/?as=1` and `/?as=2` in two tabs.
 - `npm start -- --web-port 9000` picks another port.
 
