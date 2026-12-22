@@ -35,9 +35,10 @@ export const connect4: Game<State> = {
   version: '1',
   minSeats: 2,
   maxSeats: 2,
-  setup: () => ({
+  // Whoever moved second in the last game starts the next one.
+  setup: (ctx) => ({
     board: Array.from({ length: ROWS }, () => new Array(COLUMNS).fill(-1)),
-    turn: 0,
+    turn: (ctx.gameNumber - 1) % 2,
     moves: 0,
     last: null,
     winner: null,

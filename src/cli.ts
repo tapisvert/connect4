@@ -1,39 +1,30 @@
 #!/usr/bin/env node
-import { networkInterfaces } from 'node:os';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
-import { Host, Table, TapisClient, type View } from '@tapisvert/tapis';
+import { hostMain, LEAVE_ACTION, TapisClient, type View } from '@tapisvert/tapis';
 import { COLUMNS, connect4 } from './game.ts';
 import { disc, render, type Scene } from './render.ts';
 
 const TABLE = 'connect4';
 const USAGE = `usage:
-  connect4 host [--bind 0.0.0.0] [--port 7474]
+  connect4 host [options]   (--help lists them)
   connect4 play <host:port> [--name NAME] [--token TOKEN] [--auto]`;
 
-function lanAddresses(): string[] {
-  return Object.values(networkInterfaces())
-    .flat()
-    .filter((i) => i && i.family === 'IPv4' && !i.internal)
-    .map((i) => (i as { address: string }).address);
-}
-
-async function host(bind: string, port: number): Promise<void> {
-  const h = new Host();
-  const table = new Table(connect4, { id: TABLE });
-  h.add(table);
-  const bound = await h.listen(`${bind}:${port}`);
-  const addrs = bind === '0.0.0.0' ? lanAddresses() : [bind];
-  console.log(`connect4 table open on port ${bound}. Players join with:`);
-  for (const a of addrs) console.log(`  connect4 play ${a}:${bound}`);
-  let over = false;
+async function host(args: string[]): Promise<void> {
+  const { host: h, table, values } = await hostMain(connect4, {
+    id: TABLE,
+    web: { title: 'Connect 4', module: new URL(import.meta.url.endsWith('.ts') ? './web.ts' : './web.js', import.meta.url) },
+    args,
+    extra: { once: { type: 'boolean', default: false } },
+    extraHelp: '  --once          stop after one game',
+  });
+  let over = 0;
   table.watch('', (u) => {
-    if (u.phase === 'finished' && !over) {
-      over = true;
-      const o = u.outcome;
-      console.log(o?.draw ? 'game over: draw' : `game over: ${disc(o?.winners[0] ?? -1)} wins`);
-      setTimeout(() => h.close().then(() => process.exit(0)), 2000);
-    }
+    if (u.phase !== 'finished' || over === u.gameNumber) return;
+    over = u.gameNumber;
+    const o = u.outcome;
+    console.log(o?.draw ? 'game over: draw' : `game over: ${disc(o?.winners[0] ?? -1)} wins`);
+    if (values.once) setTimeout(() => h.close().then(() => process.exit(0)), 2000);
   });
 }
 
@@ -59,7 +50,7 @@ async function play(address: string, name: string, token: string, auto: boolean)
     };
     const move = async (col: number) => {
       const v = view as View;
-      const r = await client.act('drop', col, v.version);
+      const r = await client.act('drop', col, v.version).catch((e: Error) => ({ accepted: false, error: e.message }));
       if (!r.accepted) {
         console.log(`refused: ${r.error}`);
         asked = -1;
@@ -103,7 +94,9 @@ async function play(address: string, name: string, token: string, auto: boolean)
           const o = v.outcome;
           console.log(o?.draw ? 'draw' : o?.winners[0] === me.seat ? 'you win' : 'you lose');
           console.log(`result ${o?.draw ? 'draw' : disc(o?.winners[0] ?? -1)} after version ${v.version}`);
-          finish(0);
+          // Free the seat, or the others would play their next game against nobody.
+          const done = () => finish(0);
+          client.act(LEAVE_ACTION).then(done, done);
           return;
         }
         if (!auto && s.turn !== me.seat) console.log(`waiting for ${disc(s.turn)}`);
@@ -118,18 +111,16 @@ async function play(address: string, name: string, token: string, auto: boolean)
 }
 
 async function main(): Promise<void> {
+  if (process.argv[2] === 'host') return host(process.argv.slice(3));
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      bind: { type: 'string', default: '0.0.0.0' },
-      port: { type: 'string', default: '7474' },
       name: { type: 'string', default: '' },
       token: { type: 'string', default: '' },
       auto: { type: 'boolean', default: false },
     },
   });
   const [cmd, address] = positionals;
-  if (cmd === 'host') return host(values.bind as string, Number(values.port));
   if (cmd === 'play' && address) process.exit(await play(address, values.name as string, values.token as string, values.auto as boolean));
   console.error(USAGE);
   process.exit(2);
