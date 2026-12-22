@@ -5,23 +5,35 @@
   "license": "MIT",
   "type": "module",
   "main": "dist/src/game.js",
-  "bin": { "connect4": "dist/src/cli.js" },
-  "files": ["dist/src", "src"],
-  "engines": { "node": ">=22.18" },
+  "bin": {
+    "connect4": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "build": "tsc -p .",
     "check": "tsc -p . --noEmit",
     "test": "node --test test/*.test.ts",
+    "test:browser": "node --test test/browser/*.test.ts",
     "prepare": "tsc -p .",
-    "host": "node src/cli.ts host",
-    "play": "node src/cli.ts play"
+    "prestart": "tsc -p .",
+    "start": "node dist/src/cli.js host"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/tapisvert/connect4.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tapisvert/connect4.git"
+  },
   "dependencies": {
     "@tapisvert/tapis": "git+https://github.com/tapisvert/tapis.git"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "playwright": "^1.66.1",
     "typescript": "^5.8.0"
   }
 }

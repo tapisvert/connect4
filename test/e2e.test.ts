@@ -19,11 +19,11 @@ function run(args: string[]): { done: Promise<{ code: number; out: string }>; ou
 const lan = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address ?? '127.0.0.1';
 
 test(`host plus two auto players finish a game over ${lan}`, async () => {
-  const host = run(['host', '--bind', '0.0.0.0', '--port', '0']);
+  const host = run(['host', '--bind', '0.0.0.0', '--port', '0', '--web-port', '0', '--once']);
   let port = 0;
   for (let i = 0; i < 200 && !port; i++) {
     await new Promise((r) => setTimeout(r, 25));
-    port = Number(/open on port (\d+)/.exec(host.out())?.[1] ?? 0);
+    port = Number(/gRPC clients: port (\d+)/.exec(host.out())?.[1] ?? 0);
   }
   assert.ok(port, `host never reported its port:\n${host.out()}`);
   const a = run(['play', `${lan}:${port}`, '--name', 'a', '--auto']);
