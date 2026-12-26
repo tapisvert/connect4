@@ -32,8 +32,8 @@
     "@tapisvert/tapis": "git+https://github.com/tapisvert/tapis.git"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "playwright": "^1.66.1",
-    "typescript": "^5.8.0"
+    "typescript": "^7.1.2"
   }
 }
