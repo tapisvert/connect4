@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { run } from './cli.ts';
 
-const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
-
-function run(args: string[]): { done: Promise<{ code: number; out: string }>; out: () => string } {
-  const p = spawn(process.execPath, [CLI, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
-  let out = '';
-  p.stdout.on('data', (d) => (out += d));
-  p.stderr.on('data', (d) => (out += d));
-  const done = new Promise<{ code: number; out: string }>((resolve) => p.on('close', (code) => resolve({ code: code ?? -1, out })));
-  return { done, out: () => out };
-}
+// Its host is not for the other test files to find.
+process.env.TAPIS_DISCOVERY_CHANNEL = String(20000 + (process.pid % 10000));
 
 // The LAN address when there is one, so the test crosses a real interface.
 const lan = Object.values(networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address ?? '127.0.0.1';
