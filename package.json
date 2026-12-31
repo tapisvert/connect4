@@ -29,7 +29,7 @@
     "url": "git+https://github.com/tapisvert/connect4.git"
   },
   "dependencies": {
-    "@tapisvert/tapis": "git+https://github.com/tapisvert/tapis.git"
+    "@tapisvert/tapis": "github:tapisvert/tapis#5e28982d1dcd86413b2ae02e33514e437ac25485"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
