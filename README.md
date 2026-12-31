@@ -37,8 +37,12 @@ check that the phone is not on a guest wifi.
 ## In a terminal
 
 ```
-node dist/src/cli.js play 192.168.1.20:7474 --name Ann
+node dist/src/cli.js play --name Ann
 ```
+
+It joins the table on your network, when there is exactly one. With several, or
+where the network doesn't let it find one, give the address:
+`play 192.168.1.20:7474`.
 
 Moves are column numbers, 1 to 7. `play` prints a seat token; pass it back
 with `--token` to rejoin the same seat after a disconnect. `--auto` plays

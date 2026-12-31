@@ -33,9 +33,7 @@ async function otherGame(t: TestContext): Promise<void> {
   t.after(() => h.close());
   h.add(new tapis.Table({ ...connect4, id: 'other' }, { id: 'other' }));
   await h.listen('0.0.0.0:0');
-  // Can be a plain import once package-lock.json has a tapis with discovery.
-  const { advertise } = tapis as unknown as { advertise(host: tapis.Host): Promise<{ stop(): Promise<void> }> };
-  const ad = await advertise(h);
+  const ad = await tapis.advertise(h);
   t.after(() => ad.stop());
 }
 
